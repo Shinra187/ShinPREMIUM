@@ -1,0 +1,256 @@
+-- FULL SHINRA LOADING SCREEN WITH GLOBAL CHATS + LEFT GREEN LEADERBOARD + WORKING PERCENT
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Player = Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local Camera = workspace.CurrentCamera
+
+-- LOCK PLAYER
+Humanoid.WalkSpeed = 0
+Humanoid.JumpPower = 0
+Humanoid.AutoRotate = false
+Camera.CameraType = Enum.CameraType.Scriptable
+
+-- HIDE MOUSE CURSOR
+local playerMouse = Player:GetMouse()
+playerMouse.Icon = ""
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.Parent = Player.PlayerGui
+
+-- BACKGROUND IMAGE
+local bg = Instance.new("ImageLabel", gui)
+bg.Size = UDim2.new(1,0,1,0)
+bg.Position = UDim2.new(0,0,0,0)
+bg.BackgroundTransparency = 0
+bg.ImageTransparency = 0
+bg.ScaleType = Enum.ScaleType.Crop
+bg.Image = "rbxassetid://PUT_LEVI_ACKERMAN_IMAGE_ID_HERE"
+
+-- BLUR
+local blur = Instance.new("BlurEffect", game:GetService("Lighting"))
+blur.Size = 10
+
+-- OVERLAY + GRADIENT
+local overlay = Instance.new("Frame", bg)
+overlay.Size = UDim2.new(1,0,1,0)
+overlay.BackgroundColor3 = Color3.fromRGB(0,0,0)
+overlay.BackgroundTransparency = 0.3
+
+local gradient = Instance.new("UIGradient", overlay)
+gradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(0,0,0)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(20,20,20)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(0,0,0))
+}
+gradient.Rotation = 45
+
+-- WATERMARK
+local watermark = Instance.new("TextLabel", overlay)
+watermark.Size = UDim2.new(0.2,0,0.05,0)
+watermark.Position = UDim2.new(0.78,0,0.02,0)
+watermark.BackgroundTransparency = 1
+watermark.Text = "Shinra🔥"
+watermark.Font = Enum.Font.GothamBlack
+watermark.TextScaled = true
+watermark.TextColor3 = Color3.fromRGB(0,255,255)
+watermark.TextStrokeTransparency = 0.3
+
+-- WARNING
+local warning = Instance.new("TextLabel", overlay)
+warning.Size = UDim2.new(1,0,0.25,0)
+warning.Position = UDim2.new(0,0,0.22,0)
+warning.BackgroundTransparency = 1
+warning.Text = "⚠ WARNING ⚠\nDON'T TOUCH ANYTHING\nTO WORK THE SCRIPT"
+warning.Font = Enum.Font.Arcade
+warning.TextScaled = true
+warning.TextColor3 = Color3.fromRGB(255,70,70)
+warning.TextStrokeTransparency = 0
+
+-- LOADING TEXT
+local loading = Instance.new("TextLabel", overlay)
+loading.Size = UDim2.new(1,0,0.08,0)
+loading.Position = UDim2.new(0,0,0.55,0)
+loading.BackgroundTransparency = 1
+loading.Text = "Loading Please Wait"
+loading.Font = Enum.Font.GothamBlack
+loading.TextScaled = true
+loading.TextColor3 = Color3.fromRGB(235,235,235)
+loading.TextStrokeTransparency = 0
+
+-- PERCENT TEXT
+local percentText = Instance.new("TextLabel", overlay)
+percentText.Size = UDim2.new(1,0,0.06,0)
+percentText.Position = UDim2.new(0,0,0.63,0)
+percentText.BackgroundTransparency = 1
+percentText.Text = "0%"
+percentText.Font = Enum.Font.GothamBold
+percentText.TextScaled = true
+percentText.TextColor3 = Color3.fromRGB(0,255,255)
+
+-- CYBERPUNK LOADING BAR
+local barBG = Instance.new("Frame", overlay)
+barBG.Size = UDim2.new(0.6,0,0.03,0)
+barBG.Position = UDim2.new(0.2,0,0.7,0)
+barBG.BackgroundColor3 = Color3.fromRGB(20,20,20)
+Instance.new("UICorner", barBG).CornerRadius = UDim.new(0,12)
+
+local barFill = Instance.new("Frame", barBG)
+barFill.Size = UDim2.new(0,0,1,0)
+barFill.BackgroundColor3 = Color3.fromRGB(0,255,255)
+Instance.new("UICorner", barFill).CornerRadius = UDim.new(0,12)
+
+local fillGradient = Instance.new("UIGradient", barFill)
+fillGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(0,255,255)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255,0,255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(0,255,255))
+}
+fillGradient.Rotation = 90
+
+-- BLOCK INPUT
+local inputConn
+inputConn = UserInputService.InputBegan:Connect(function(input, gpe)
+	if gui.Parent then
+		gpe = true
+	end
+end)
+
+-- PARTICLES / DICE
+local particleFrame = Instance.new("Frame", overlay)
+particleFrame.Size = UDim2.new(1,0,1,0)
+particleFrame.BackgroundTransparency = 1
+
+for i = 1,8 do
+	local dice = Instance.new("Frame", particleFrame)
+	dice.Size = UDim2.new(0,20,0,20)
+	dice.Position = UDim2.new(math.random(),0,math.random(),0)
+	dice.BackgroundColor3 = Color3.fromRGB(math.random(100,255), math.random(100,255), 255)
+	dice.BackgroundTransparency = 0
+	dice.ZIndex = 10
+	Instance.new("UICorner", dice).CornerRadius = UDim.new(0,4)
+	task.spawn(function()
+		while gui.Parent do
+			local newX = math.random()
+			local newY = math.random()
+			local rot = math.random(0,360)
+			TweenService:Create(dice, TweenInfo.new(2), {Position=UDim2.new(newX,0,newY,0), Rotation=rot}):Play()
+			task.wait(2)
+		end
+	end)
+end
+
+-- GLOBAL CHATS (RIGHT)
+local feedFrame = Instance.new("Frame", overlay)
+feedFrame.Size = UDim2.new(0.25,0,0.5,0)
+feedFrame.Position = UDim2.new(0.75,0,0.2,0)
+feedFrame.BackgroundTransparency = 1
+
+local feedTitle = Instance.new("TextLabel", feedFrame)
+feedTitle.Size = UDim2.new(1,0,0,25)
+feedTitle.Position = UDim2.new(0,0,0,0)
+feedTitle.BackgroundTransparency = 1
+feedTitle.Text = "Global Chats"
+feedTitle.Font = Enum.Font.GothamBlack
+feedTitle.TextScaled = true
+feedTitle.TextColor3 = Color3.fromRGB(0,255,255)
+feedTitle.TextStrokeTransparency = 0.3
+feedTitle.ZIndex = 20
+
+local uiList = Instance.new("UIListLayout", feedFrame)
+uiList.SortOrder = Enum.SortOrder.LayoutOrder
+uiList.Padding = UDim.new(0,2)
+
+local fakeNames = {"NeoShadow","CyberKnight","BladeX","Lumina","PixelMaster","TechnoMage","DarkVortex","GlitchLord","AeroByte","QuantumFox","ShadowHunter","NovaStar","ByteWizard","CyberGhost","LaserEdge","PhantomX","NightByte","HyperNova"}
+local fakeMessages = {
+	"Anlala mo Shinra!","Palo gumawa ng script!","Grabe ka Shinra solid!","Sisikat tong script nato!","Solid gumagana lahat!",
+	"SHINRA rocks!","Best script ever!","Cannot believe how good this is!","Works like a charm!","Highly recommended!",
+	"Perfectly optimized!","Script is ultra clean!","Everything works flawlessly!","Game changer!","Incredible automation!",
+	"Wow, just wow!","Loving this script!","Next level script!","Smoothest script ever!","AutoFarm works perfectly!",
+	"Dupe feature is flawless!","Collected all fruits already!","Totally worth it!","Script is insane!","Amazing features!"
+}
+
+task.spawn(function()
+	while gui.Parent do
+		local msg = Instance.new("TextLabel", feedFrame)
+		msg.Size = UDim2.new(1,0,0,20)
+		msg.BackgroundTransparency = 1
+		msg.TextColor3 = Color3.fromRGB(0,255,255)
+		msg.TextStrokeColor3 = Color3.fromRGB(0,0,0)
+		msg.TextStrokeTransparency = 0.3
+		msg.Font = Enum.Font.GothamBold
+		msg.TextScaled = true
+		local name = fakeNames[math.random(1,#fakeNames)]
+		local message = fakeMessages[math.random(1,#fakeMessages)]
+		msg.Text = "["..name.."]: "..message
+		msg.ZIndex = 15
+		local tweenInfo = TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+		local tween = TweenService:Create(msg, tweenInfo, {TextStrokeTransparency = 0})
+		tween:Play()
+		TweenService:Create(msg, TweenInfo.new(5), {Position=UDim2.new(0,0,0,-30)}):Play()
+		task.wait(1.2)
+		msg:Destroy()
+	end
+end)
+
+-- LEADERBOARD (LEFT, GREEN NEON)
+local leaderboardFrame = Instance.new("Frame", overlay)
+leaderboardFrame.Size = UDim2.new(0.2,0,0.5,0)
+leaderboardFrame.Position = UDim2.new(0.02,0,0.2,0)
+leaderboardFrame.BackgroundTransparency = 1
+leaderboardFrame.BorderSizePixel = 0
+
+local leaderboardTitle = Instance.new("TextLabel", leaderboardFrame)
+leaderboardTitle.Size = UDim2.new(1,0,0,25)
+leaderboardTitle.Position = UDim2.new(0,0,0,0)
+leaderboardTitle.BackgroundTransparency = 1
+leaderboardTitle.Text = "Leaderboard"
+leaderboardTitle.Font = Enum.Font.GothamBlack
+leaderboardTitle.TextScaled = true
+leaderboardTitle.TextColor3 = Color3.fromRGB(0,255,0)
+leaderboardTitle.TextStrokeTransparency = 0.3
+leaderboardTitle.ZIndex = 20
+
+task.spawn(function()
+	while gui.Parent do
+		local msg = Instance.new("TextLabel", leaderboardFrame)
+		msg.Size = UDim2.new(1,0,0,20)
+		msg.BackgroundTransparency = 1
+		msg.TextColor3 = Color3.fromRGB(0,255,0)
+		msg.TextStrokeColor3 = Color3.fromRGB(0,0,0)
+		msg.TextStrokeTransparency = 0.3
+		msg.Font = Enum.Font.GothamBold
+		msg.TextScaled = true
+		local name = fakeNames[math.random(1,#fakeNames)]
+		msg.Text = "["..name.."] successfully loaded the script!"
+		msg.ZIndex = 15
+		local tweenInfo = TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+		local tween = TweenService:Create(msg, tweenInfo, {TextStrokeTransparency = 0})
+		tween:Play()
+		TweenService:Create(msg, TweenInfo.new(5), {Position=UDim2.new(0,0,0,-30)}):Play()
+		task.wait(1.5)
+		msg:Destroy()
+	end
+end) 
+
+-- WORKING PERCENT & LOADING BAR (2 MINUTES)
+local totalTime = 120
+local elapsed = 0
+task.spawn(function()
+	while elapsed < totalTime do
+		task.wait(0.5)
+		elapsed = elapsed + 0.5
+		local progress = math.clamp(elapsed / totalTime, 0, 1)
+		barFill.Size = UDim2.new(progress, 0, 1, 0)
+		percentText.Text = math.floor(progress * 100).."%" 
+	end
+	barFill.Size = UDim2.new(1,0,1,0)
+	percentText.Text = "100%"
+end)
